@@ -3,6 +3,7 @@ import pandas as pd
 from pandas.core.frame import DataFrame
 from .constants import Constants
 from .pricesTemplate import PricesTemplate
+from .exceptions import ReferencesNotFoundError
 from io import BytesIO
 
 
@@ -77,6 +78,12 @@ class DetailsKyly():
         details['REFERENCIA'] = details['REFERENCIA'].str.upper()
         details = details.iloc[:, :list(details.columns).index('TOTAL')]
         details['COLOR'] = details['COLOR'].str.strip()
+
+        missing_refs: List[str] = sorted(
+            set(details['REFERENCIA']) - set(self.names['Producto'])
+        )
+        if len(missing_refs) > 0:
+            raise ReferencesNotFoundError(missing_refs, 'Kyly')
 
         details['REFERENCIA COMPLETA'] = details[
             ['REFERENCIA']

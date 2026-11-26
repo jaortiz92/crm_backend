@@ -3,6 +3,7 @@ import pandas as pd
 from pandas.core.frame import DataFrame
 from .constants import Constants
 from .pricesTemplate import PricesTemplate
+from .exceptions import ReferencesNotFoundError
 from io import BytesIO
 
 
@@ -87,6 +88,14 @@ class DetailsPampili():
             how='left',
             on='REFERENCIA'
         ).rename(columns=Constants.COLUMNS_NAMES_DAME_OR_PAMPILI)
+
+        missing_refs: List[str] = sorted(
+            details.loc[
+                details['REFERENCIA COMPLETA'].isna(), 'REFERENCIA'
+            ].unique().tolist()
+        )
+        if len(missing_refs) > 0:
+            raise ReferencesNotFoundError(missing_refs, 'Pampili')
 
         details['PRECIO'] = details['PRECIO'].fillna(
             details['PRECIO LISTA']

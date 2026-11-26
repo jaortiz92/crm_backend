@@ -11,8 +11,10 @@ from pandas.core.frame import DataFrame
 from app.models.orderDetail import OrderDetail as OrderDetailModel
 from app.models.brand import Brand as BrandModel
 from app.schemas.orderDetail import OrderDetailCreate, OrderDetail as OrderDetailSchema
-from app.utils.process_details import ProcessDetailsOrders
+from app.utils.process_details import ProcessDetailsOrders, ReferencesNotFoundError
 from app.crud.utils import Constants
+
+logger = logging.getLogger(__name__)
 
 
 def create_order_detail(db: Session, order_detail: OrderDetailCreate) -> OrderDetailSchema:
@@ -35,10 +37,21 @@ async def create_order_details(db: Session, id_order: int, type_format: str, det
         ).final_details
 
         if df.empty:
-            print('Without data')
+            logger.error(
+                'Order details file without data. '
+                'id_order: %s, type_format: %s', id_order, type_format
+            )
             return False
-    except Exception as e:
-        print(e)
+    except ReferencesNotFoundError as e:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=e.message
+        )
+    except Exception:
+        logger.exception(
+            'Error processing order details file. '
+            'id_order: %s, type_format: %s', id_order, type_format
+        )
         return False
 
     # Delete last orders_detail

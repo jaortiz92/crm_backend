@@ -1,1 +1,3 @@
-from .processDetails import ProcessDetailsOrders, ProcessDetailsInvoice
+from .processDetails import (
+    ProcessDetailsOrders, ProcessDetailsInvoice, ReferencesNotFoundError
+)
