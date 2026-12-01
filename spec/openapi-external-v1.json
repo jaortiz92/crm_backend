@@ -1,0 +1,3221 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CRM Capratex - API Externa (BE-EXTERNAL-API)",
+    "description": "Superficie externa /external/v1 para consumidores first-party. Autenticacion: header X-API-Key. Contrato de errores: 401 (key ausente/invalida), 403 (inactiva/expirada/scope insuficiente), 429 (rate limit, header Retry-After), 503 (kill-switch). Ver spec/backend.03_00_Spec_Backend_external_api.md.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/external/v1/customers": {
+      "get": {
+        "tags": [
+          "External · Comercial"
+        ],
+        "summary": "Get Customers",
+        "description": "List customers (external, spec §4.3 — scope customer=read)\n\nPaginated: limit 1..100 (NFR-S3 forbids mass dumps), offset.\n401/403/429 per the external error contract (§4.4).",
+        "operationId": "get_customers_external_v1_customers_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Customer"
+                  },
+                  "title": "Response Get Customers External V1 Customers Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "External · Comercial"
+        ],
+        "summary": "Create Customer",
+        "description": "Create a customer (external — scope customer=write, §4.3).\n\nReuses the internal create (same CustomerCreate validation and\nsame duplicate-document 409, §6.7); AC-05: behaves exactly like\nthe internal POST /customer/.",
+        "operationId": "create_customer_external_v1_customers_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Customer"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/customers/{id_customer}": {
+      "get": {
+        "tags": [
+          "External · Comercial"
+        ],
+        "summary": "Get Customer By Id",
+        "description": "Show a customer (external — scope customer=read). 404 with the\nCRM style when the row does not exist.",
+        "operationId": "get_customer_by_id_external_v1_customers__id_customer__get",
+        "parameters": [
+          {
+            "name": "id_customer",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Customer"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Customer"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "External · Comercial"
+        ],
+        "summary": "Update Customer",
+        "description": "Update a customer (external — scope customer=write, §4.3).\n\nFull-replacement PUT with the internal CustomerCreate schema and\nupdate_customer CRUD (same contract as PUT /customer/{id}).\n404 when the row does not exist.",
+        "operationId": "update_customer_external_v1_customers__id_customer__put",
+        "parameters": [
+          {
+            "name": "id_customer",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Customer"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Customer"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/contacts": {
+      "get": {
+        "tags": [
+          "External · Comercial"
+        ],
+        "summary": "Get Contacts",
+        "description": "List contacts (external, spec §4.3 — scope contact=read)\n\nPaginated: limit 1..100 (NFR-S3 forbids mass dumps), offset.\n401/403/429 per the external error contract (§4.4).",
+        "operationId": "get_contacts_external_v1_contacts_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Contact"
+                  },
+                  "title": "Response Get Contacts External V1 Contacts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "External · Comercial"
+        ],
+        "summary": "Create Contact",
+        "description": "Create a contact (external — scope contact=write, spec §4.3).\n\nReuses the internal create (same ContactCreate validation,\n§6.7); behaves exactly like the internal POST /contact/.",
+        "operationId": "create_contact_external_v1_contacts_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contact"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/contacts/{id_contact}": {
+      "get": {
+        "tags": [
+          "External · Comercial"
+        ],
+        "summary": "Get Contact By Id",
+        "description": "Show a contact (external — scope contact=read). 404 with the\nCRM style when the row does not exist.",
+        "operationId": "get_contact_by_id_external_v1_contacts__id_contact__get",
+        "parameters": [
+          {
+            "name": "id_contact",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Contact"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contact"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "External · Comercial"
+        ],
+        "summary": "Update Contact",
+        "description": "Update a contact (external — scope contact=write, §4.3).\n\nFull-replacement PUT with the internal ContactCreate schema and\nupdate_contact CRUD (same contract as PUT /contact/{id_contact}).\n404 with the CRM style when the row does not exist.",
+        "operationId": "update_contact_external_v1_contacts__id_contact__put",
+        "parameters": [
+          {
+            "name": "id_contact",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Contact"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contact"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/orders": {
+      "get": {
+        "tags": [
+          "External · Ventas"
+        ],
+        "summary": "Get Orders",
+        "description": "List orders (external, spec §4.3 — scope order=read)\n\nPaginated: limit 1..100 (NFR-S3 forbids mass dumps), offset.\n401/403/429 per the external error contract (§4.4).",
+        "operationId": "get_orders_external_v1_orders_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Order"
+                  },
+                  "title": "Response Get Orders External V1 Orders Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/orders/{id_order}": {
+      "get": {
+        "tags": [
+          "External · Ventas"
+        ],
+        "summary": "Get Order By Id",
+        "description": "Show an order (external — scope order=read). 404 with the CRM\nstyle when the row does not exist.",
+        "operationId": "get_order_by_id_external_v1_orders__id_order__get",
+        "parameters": [
+          {
+            "name": "id_order",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Order"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/orderDetails": {
+      "get": {
+        "tags": [
+          "External · Ventas"
+        ],
+        "summary": "Get Order Details",
+        "description": "List order details (external, spec §4.3 — scope\norderDetail=read)\n\nSame global listing shape as the internal GET /order_detail/\n(skip/limit), paginated: limit 1..100 (NFR-S3 forbids mass\ndumps), offset. 401/403/429 per the external error contract\n(§4.4).",
+        "operationId": "get_order_details_external_v1_orderDetails_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrderDetail"
+                  },
+                  "title": "Response Get Order Details External V1 Orderdetails Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/orderDetails/{id_order_detail}": {
+      "get": {
+        "tags": [
+          "External · Ventas"
+        ],
+        "summary": "Get Order Detail By Id",
+        "description": "Show an order detail (external — scope orderDetail=read). 404\nwith the CRM style when the row does not exist.",
+        "operationId": "get_order_detail_by_id_external_v1_orderDetails__id_order_detail__get",
+        "parameters": [
+          {
+            "name": "id_order_detail",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Order Detail"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/invoices": {
+      "get": {
+        "tags": [
+          "External · Ventas"
+        ],
+        "summary": "Get Invoices",
+        "description": "List invoices (external, spec §4.3 — scope invoice=read)\n\nPaginated: limit 1..100 (NFR-S3 forbids mass dumps), offset.\n401/403/429 per the external error contract (§4.4).",
+        "operationId": "get_invoices_external_v1_invoices_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Invoice"
+                  },
+                  "title": "Response Get Invoices External V1 Invoices Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/invoices/{id_invoice}": {
+      "get": {
+        "tags": [
+          "External · Ventas"
+        ],
+        "summary": "Get Invoice By Id",
+        "description": "Show an invoice (external — scope invoice=read). 404 with the\nCRM style when the row does not exist.",
+        "operationId": "get_invoice_by_id_external_v1_invoices__id_invoice__get",
+        "parameters": [
+          {
+            "name": "id_invoice",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Invoice"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/invoiceDetails": {
+      "get": {
+        "tags": [
+          "External · Ventas"
+        ],
+        "summary": "Get Invoice Details",
+        "description": "List invoice details (external, spec §4.3 — scope\ninvoiceDetail=read)\n\nSame global listing shape as the internal GET /invoice_detail/\n(skip/limit), paginated: limit 1..100 (NFR-S3 forbids mass\ndumps), offset. 401/403/429 per the external error contract\n(§4.4).",
+        "operationId": "get_invoice_details_external_v1_invoiceDetails_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InvoiceDetail"
+                  },
+                  "title": "Response Get Invoice Details External V1 Invoicedetails Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/invoiceDetails/{id_invoice_detail}": {
+      "get": {
+        "tags": [
+          "External · Ventas"
+        ],
+        "summary": "Get Invoice Detail By Id",
+        "description": "Show an invoice detail (external — scope invoiceDetail=read).\n404 with the CRM style when the row does not exist.",
+        "operationId": "get_invoice_detail_by_id_external_v1_invoiceDetails__id_invoice_detail__get",
+        "parameters": [
+          {
+            "name": "id_invoice_detail",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Invoice Detail"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/brands": {
+      "get": {
+        "tags": [
+          "External · Catálogos"
+        ],
+        "summary": "Get Brands",
+        "description": "List brands (external, spec §4.3 — scope brand=read)\n\nPaginated: limit 1..100 (NFR-S3), offset.\n401/403/429 per the external error contract (§4.4).",
+        "operationId": "get_brands_external_v1_brands_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Brand"
+                  },
+                  "title": "Response Get Brands External V1 Brands Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/brands/{id_brand}": {
+      "get": {
+        "tags": [
+          "External · Catálogos"
+        ],
+        "summary": "Get Brand By Id",
+        "description": "Show a brand (external — scope brand=read). 404 with the CRM\nstyle when the row does not exist.",
+        "operationId": "get_brand_by_id_external_v1_brands__id_brand__get",
+        "parameters": [
+          {
+            "name": "id_brand",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Brand"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Brand"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/lines": {
+      "get": {
+        "tags": [
+          "External · Catálogos"
+        ],
+        "summary": "Get Lines",
+        "description": "List lines (external, spec §4.3 — scope line=read)\n\nPaginated: limit 1..100 (NFR-S3), offset.\n401/403/429 per the external error contract (§4.4).",
+        "operationId": "get_lines_external_v1_lines_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Line"
+                  },
+                  "title": "Response Get Lines External V1 Lines Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/lines/{id_line}": {
+      "get": {
+        "tags": [
+          "External · Catálogos"
+        ],
+        "summary": "Get Line By Id",
+        "description": "Show a line (external — scope line=read). 404 with the CRM\nstyle when the row does not exist.",
+        "operationId": "get_line_by_id_external_v1_lines__id_line__get",
+        "parameters": [
+          {
+            "name": "id_line",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Line"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Line"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/collections": {
+      "get": {
+        "tags": [
+          "External · Catálogos"
+        ],
+        "summary": "Get Collections",
+        "description": "List collections (external, spec §4.3 — scope collection=read)\n\nPaginated: limit 1..100 (NFR-S3), offset.\n401/403/429 per the external error contract (§4.4).",
+        "operationId": "get_collections_external_v1_collections_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Collection"
+                  },
+                  "title": "Response Get Collections External V1 Collections Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/collections/{id_collection}": {
+      "get": {
+        "tags": [
+          "External · Catálogos"
+        ],
+        "summary": "Get Collection By Id",
+        "description": "Show a collection (external — scope collection=read). 404 with\nthe CRM style when the row does not exist.",
+        "operationId": "get_collection_by_id_external_v1_collections__id_collection__get",
+        "parameters": [
+          {
+            "name": "id_collection",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Collection"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Collection"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/cities": {
+      "get": {
+        "tags": [
+          "External · Geografía"
+        ],
+        "summary": "Get Cities",
+        "description": "List cities (external, spec §4.3 — scope city=read)\n\nPaginated: limit 1..100 (NFR-S3), offset.\n401/403/429 per the external error contract (§4.4).",
+        "operationId": "get_cities_external_v1_cities_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/City"
+                  },
+                  "title": "Response Get Cities External V1 Cities Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/cities/{id_city}": {
+      "get": {
+        "tags": [
+          "External · Geografía"
+        ],
+        "summary": "Get City By Id",
+        "description": "Show a city (external — scope city=read). 404 with the CRM\nstyle when the row does not exist.",
+        "operationId": "get_city_by_id_external_v1_cities__id_city__get",
+        "parameters": [
+          {
+            "name": "id_city",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id City"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/City"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/departments": {
+      "get": {
+        "tags": [
+          "External · Geografía"
+        ],
+        "summary": "Get Departments",
+        "description": "List departments (external, spec §4.3 — scope department=read)\n\nPaginated: limit 1..100 (NFR-S3), offset.\n401/403/429 per the external error contract (§4.4).",
+        "operationId": "get_departments_external_v1_departments_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Department"
+                  },
+                  "title": "Response Get Departments External V1 Departments Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/departments/{id_department}": {
+      "get": {
+        "tags": [
+          "External · Geografía"
+        ],
+        "summary": "Get Department By Id",
+        "description": "Show a department (external — scope department=read). 404 with\nthe CRM style when the row does not exist.",
+        "operationId": "get_department_by_id_external_v1_departments__id_department__get",
+        "parameters": [
+          {
+            "name": "id_department",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Department"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Department"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/zones": {
+      "get": {
+        "tags": [
+          "External · Geografía"
+        ],
+        "summary": "Get Zones",
+        "description": "List zones (external, spec §4.3 — scope zone=read)\n\nPaginated: limit 1..100 (NFR-S3), offset.\n401/403/429 per the external error contract (§4.4).",
+        "operationId": "get_zones_external_v1_zones_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Zone"
+                  },
+                  "title": "Response Get Zones External V1 Zones Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/zones/{id_zone}": {
+      "get": {
+        "tags": [
+          "External · Geografía"
+        ],
+        "summary": "Get Zone By Id",
+        "description": "Show a zone (external — scope zone=read). 404 with the CRM\nstyle when the row does not exist.",
+        "operationId": "get_zone_by_id_external_v1_zones__id_zone__get",
+        "parameters": [
+          {
+            "name": "id_zone",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Zone"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Zone"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Brand": {
+        "properties": {
+          "id_line": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Line",
+            "description": "ID of the line associated with the brand"
+          },
+          "brand_name": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Brand Name",
+            "description": "Brand name (max 100 characters)"
+          },
+          "id_brand": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Brand"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id_line",
+          "brand_name",
+          "id_brand"
+        ],
+        "title": "Brand"
+      },
+      "City": {
+        "properties": {
+          "id_department": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Department",
+            "description": "ID of the department the city belongs to"
+          },
+          "city_code": {
+            "type": "string",
+            "maxLength": 5,
+            "title": "City Code",
+            "description": "City code (max 5 characters)"
+          },
+          "city_name": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "City Name",
+            "description": "City name (max 80 characters)"
+          },
+          "latitude": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Latitude",
+            "description": "Latitude of the city"
+          },
+          "longitude": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Longitude",
+            "description": "Longitude of the city"
+          },
+          "id_city": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id City"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id_department",
+          "city_code",
+          "city_name",
+          "latitude",
+          "longitude",
+          "id_city"
+        ],
+        "title": "City"
+      },
+      "Collection": {
+        "properties": {
+          "id_line": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Line",
+            "description": "ID of the line"
+          },
+          "collection_name": {
+            "type": "string",
+            "maxLength": 30,
+            "title": "Collection Name",
+            "description": "Collection name (max 30 characters)"
+          },
+          "short_collection_name": {
+            "type": "string",
+            "maxLength": 10,
+            "title": "Short Collection Name",
+            "description": "Short name of the collection (max 10 characters)"
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 2018.0,
+            "title": "Year",
+            "description": "Year of the collection"
+          },
+          "quarter": {
+            "type": "integer",
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Quarter",
+            "description": "Quarter of the collection"
+          },
+          "id_collection": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Collection"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id_line",
+          "collection_name",
+          "short_collection_name",
+          "year",
+          "quarter",
+          "id_collection"
+        ],
+        "title": "Collection"
+      },
+      "Contact": {
+        "properties": {
+          "id_customer": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Customer",
+            "description": "ID of the customer the contact belongs to"
+          },
+          "first_name": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "First Name",
+            "description": "first name (max 100 characters)"
+          },
+          "last_name": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Last Name",
+            "description": "last name (max 100 characters)"
+          },
+          "document": {
+            "type": "number",
+            "title": "Document",
+            "description": "document number"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ],
+            "description": "gender"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "email address"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone",
+            "description": "phone number (max 20 characters)"
+          },
+          "id_role": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Role",
+            "description": "ID of the role assigned to the contact"
+          },
+          "birth_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Date",
+            "description": "birth date"
+          },
+          "id_city": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id City",
+            "description": "ID of the city the Customer resides in"
+          },
+          "relevant_details": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relevant Details",
+            "description": "Relevant details (max 1000 characters)"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "description": "Indicates whether the user is active or not"
+          },
+          "id_contact": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Contact"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id_customer",
+          "first_name",
+          "last_name",
+          "document",
+          "gender",
+          "id_role",
+          "id_city",
+          "relevant_details",
+          "active",
+          "id_contact"
+        ],
+        "title": "Contact"
+      },
+      "ContactCreate": {
+        "properties": {
+          "id_customer": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Customer",
+            "description": "ID of the customer the contact belongs to"
+          },
+          "first_name": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "First Name",
+            "description": "first name (max 100 characters)"
+          },
+          "last_name": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Last Name",
+            "description": "last name (max 100 characters)"
+          },
+          "document": {
+            "type": "number",
+            "title": "Document",
+            "description": "document number"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ],
+            "description": "gender"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "email address"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone",
+            "description": "phone number (max 20 characters)"
+          },
+          "id_role": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Role",
+            "description": "ID of the role assigned to the contact"
+          },
+          "birth_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Date",
+            "description": "birth date"
+          },
+          "id_city": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id City",
+            "description": "ID of the city the Customer resides in"
+          },
+          "relevant_details": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relevant Details",
+            "description": "Relevant details (max 1000 characters)"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "description": "Indicates whether the user is active or not"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id_customer",
+          "first_name",
+          "last_name",
+          "document",
+          "gender",
+          "id_role",
+          "id_city",
+          "relevant_details",
+          "active"
+        ],
+        "title": "ContactCreate"
+      },
+      "Customer": {
+        "properties": {
+          "company_name": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Company Name",
+            "description": "Business name (max 100 characters)"
+          },
+          "document": {
+            "type": "number",
+            "title": "Document",
+            "description": "document number"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "email address"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone",
+            "description": "phone number (max 20 characters)"
+          },
+          "id_origin_type": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Origin Type",
+            "description": "ID of the origin type associated with the Customer"
+          },
+          "date_started_buying": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Started Buying",
+            "description": "Date on which the customer started buying"
+          },
+          "id_store_type": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Store Type",
+            "description": "ID of the store type associated with the Customer"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address",
+            "description": "address (max 255 characters)"
+          },
+          "id_seller": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Seller",
+            "description": "ID of the seller associated with the Customer"
+          },
+          "id_seller_origin": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Seller Origin",
+            "description": "ID of the seller origin associated with the Customer"
+          },
+          "stores": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stores",
+            "description": "Stores associated with the Customer"
+          },
+          "id_city": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id City",
+            "description": "ID of the city the Customer resides in"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "description": "Indicates whether the user is active or not"
+          },
+          "credit_limit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credit Limit",
+            "description": "Credit quota for customers",
+            "default": 0
+          },
+          "with_documents": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "With Documents",
+            "description": "Credit quota for customers",
+            "default": false
+          },
+          "relevant_details": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relevant Details",
+            "description": "Relevant details (max 1000 characters)"
+          },
+          "social_media": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Social Media",
+            "description": "Social media (max 1000 characters)"
+          },
+          "is_consignation": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Consignation",
+            "description": "Indicates whether the customer is a consignment customer",
+            "default": false
+          },
+          "id_customer": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Customer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "company_name",
+          "document",
+          "email",
+          "id_origin_type",
+          "date_started_buying",
+          "id_store_type",
+          "address",
+          "id_seller",
+          "id_seller_origin",
+          "stores",
+          "id_city",
+          "active",
+          "relevant_details",
+          "social_media",
+          "id_customer"
+        ],
+        "title": "Customer"
+      },
+      "CustomerCreate": {
+        "properties": {
+          "company_name": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Company Name",
+            "description": "Business name (max 100 characters)"
+          },
+          "document": {
+            "type": "number",
+            "title": "Document",
+            "description": "document number"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "email address"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone",
+            "description": "phone number (max 20 characters)"
+          },
+          "id_origin_type": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Origin Type",
+            "description": "ID of the origin type associated with the Customer"
+          },
+          "date_started_buying": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Started Buying",
+            "description": "Date on which the customer started buying"
+          },
+          "id_store_type": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Store Type",
+            "description": "ID of the store type associated with the Customer"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address",
+            "description": "address (max 255 characters)"
+          },
+          "id_seller": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Seller",
+            "description": "ID of the seller associated with the Customer"
+          },
+          "id_seller_origin": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Seller Origin",
+            "description": "ID of the seller origin associated with the Customer"
+          },
+          "stores": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stores",
+            "description": "Stores associated with the Customer"
+          },
+          "id_city": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id City",
+            "description": "ID of the city the Customer resides in"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "description": "Indicates whether the user is active or not"
+          },
+          "credit_limit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credit Limit",
+            "description": "Credit quota for customers",
+            "default": 0
+          },
+          "with_documents": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "With Documents",
+            "description": "Credit quota for customers",
+            "default": false
+          },
+          "relevant_details": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relevant Details",
+            "description": "Relevant details (max 1000 characters)"
+          },
+          "social_media": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Social Media",
+            "description": "Social media (max 1000 characters)"
+          },
+          "is_consignation": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Consignation",
+            "description": "Indicates whether the customer is a consignment customer",
+            "default": false
+          },
+          "brand_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Brand Ids",
+            "description": "ID of the brands associated with the Customer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "company_name",
+          "document",
+          "email",
+          "id_origin_type",
+          "date_started_buying",
+          "id_store_type",
+          "address",
+          "id_seller",
+          "id_seller_origin",
+          "stores",
+          "id_city",
+          "active",
+          "relevant_details",
+          "social_media",
+          "brand_ids"
+        ],
+        "title": "CustomerCreate"
+      },
+      "Department": {
+        "properties": {
+          "department_code": {
+            "type": "string",
+            "maxLength": 2,
+            "title": "Department Code",
+            "description": "Department code (max 2 characters)"
+          },
+          "department_name": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Department Name",
+            "description": "Department name (max 80 characters)"
+          },
+          "id_zone": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Zone",
+            "description": "FK to zone"
+          },
+          "id_department": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Department"
+          }
+        },
+        "type": "object",
+        "required": [
+          "department_code",
+          "department_name",
+          "id_department"
+        ],
+        "title": "Department"
+      },
+      "Gender": {
+        "type": "integer",
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "title": "Gender"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Invoice": {
+        "properties": {
+          "invoice_number": {
+            "type": "string",
+            "maxLength": 20,
+            "title": "Invoice Number",
+            "description": "Invoice number (max 20 characters)"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key",
+            "description": "key for invoice number repited",
+            "default": 1
+          },
+          "invoice_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Invoice Date",
+            "description": "Date of the invoice"
+          },
+          "id_order": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Order",
+            "description": "ID of the order"
+          },
+          "id_invoice": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Invoice"
+          }
+        },
+        "type": "object",
+        "required": [
+          "invoice_number",
+          "invoice_date",
+          "id_order",
+          "id_invoice"
+        ],
+        "title": "Invoice"
+      },
+      "InvoiceDetail": {
+        "properties": {
+          "id_invoice": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Invoice",
+            "description": "ID of the invoice"
+          },
+          "product": {
+            "type": "string",
+            "maxLength": 50,
+            "title": "Product",
+            "description": "Product name (max 50 characters)"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 50,
+            "title": "Description",
+            "description": "Product description (max 50 characters)"
+          },
+          "color": {
+            "type": "string",
+            "maxLength": 50,
+            "title": "Color",
+            "description": "Color of the product (max 50 characters)"
+          },
+          "size": {
+            "type": "string",
+            "maxLength": 50,
+            "title": "Size",
+            "description": "Size of the product (max 50 characters)"
+          },
+          "id_brand": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Brand",
+            "description": "ID of the brand"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ],
+            "description": "gender"
+          },
+          "unit_value": {
+            "type": "number",
+            "title": "Unit Value",
+            "description": "Unit value"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity",
+            "description": "Quantity"
+          },
+          "value_without_tax": {
+            "type": "number",
+            "title": "Value Without Tax",
+            "description": "Value without tax"
+          },
+          "discount": {
+            "type": "number",
+            "title": "Discount",
+            "description": "Discount"
+          },
+          "value_with_tax": {
+            "type": "number",
+            "title": "Value With Tax",
+            "description": "Value with tax"
+          },
+          "id_invoice_detail": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Invoice Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id_invoice",
+          "product",
+          "description",
+          "color",
+          "size",
+          "id_brand",
+          "gender",
+          "unit_value",
+          "quantity",
+          "value_without_tax",
+          "discount",
+          "value_with_tax",
+          "id_invoice_detail"
+        ],
+        "title": "InvoiceDetail"
+      },
+      "Line": {
+        "properties": {
+          "line_name": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Line Name",
+            "description": "Line name (max 100 characters)"
+          },
+          "id_line": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Line"
+          }
+        },
+        "type": "object",
+        "required": [
+          "line_name",
+          "id_line"
+        ],
+        "title": "Line"
+      },
+      "Order": {
+        "properties": {
+          "id_customer_trip": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Customer Trip",
+            "description": "ID of the customer trip"
+          },
+          "id_seller": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Seller",
+            "description": "ID of the seller"
+          },
+          "date_order": {
+            "type": "string",
+            "format": "date",
+            "title": "Date Order",
+            "description": "Date of the order"
+          },
+          "id_payment_method": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Payment Method",
+            "description": "ID of the payment method"
+          },
+          "total_quantities": {
+            "type": "integer",
+            "title": "Total Quantities",
+            "description": "quantity ordered"
+          },
+          "system_quantities": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "System Quantities",
+            "description": "quantity in the system"
+          },
+          "total_without_tax": {
+            "type": "integer",
+            "title": "Total Without Tax",
+            "description": "Value without tax"
+          },
+          "total_with_tax": {
+            "type": "integer",
+            "title": "Total With Tax",
+            "description": "Value with tax"
+          },
+          "delivery_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Delivery Date",
+            "description": "Date of delivery"
+          },
+          "id_order": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Order"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id_customer_trip",
+          "id_seller",
+          "date_order",
+          "id_payment_method",
+          "total_quantities",
+          "total_without_tax",
+          "total_with_tax",
+          "delivery_date",
+          "id_order"
+        ],
+        "title": "Order"
+      },
+      "OrderDetail": {
+        "properties": {
+          "id_order": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Order",
+            "description": "ID of the order"
+          },
+          "product": {
+            "type": "string",
+            "maxLength": 50,
+            "title": "Product",
+            "description": "Product name (max 50 characters)"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 50,
+            "title": "Description",
+            "description": "Product description (max 50 characters)"
+          },
+          "color": {
+            "type": "string",
+            "maxLength": 50,
+            "title": "Color",
+            "description": "Color of the product (max 50 characters)"
+          },
+          "size": {
+            "type": "string",
+            "maxLength": 50,
+            "title": "Size",
+            "description": "Size of the product (max 50 characters)"
+          },
+          "id_brand": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Brand",
+            "description": "ID of the brand"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ],
+            "description": "gender"
+          },
+          "unit_value": {
+            "type": "number",
+            "title": "Unit Value",
+            "description": "Unit value"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity",
+            "description": "Quantity"
+          },
+          "value_without_tax": {
+            "type": "number",
+            "title": "Value Without Tax",
+            "description": "Value without tax"
+          },
+          "value_with_tax": {
+            "type": "number",
+            "title": "Value With Tax",
+            "description": "Value with tax"
+          },
+          "id_order_detail": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Order Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id_order",
+          "product",
+          "description",
+          "color",
+          "size",
+          "id_brand",
+          "gender",
+          "unit_value",
+          "quantity",
+          "value_without_tax",
+          "value_with_tax",
+          "id_order_detail"
+        ],
+        "title": "OrderDetail"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Zone": {
+        "properties": {
+          "zone_name": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Zone Name",
+            "description": "Zone name (max 80 characters)"
+          },
+          "zone_code": {
+            "type": "string",
+            "maxLength": 10,
+            "title": "Zone Code",
+            "description": "Zone code (max 10 characters)"
+          },
+          "id_zone": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Id Zone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "zone_name",
+          "zone_code",
+          "id_zone"
+        ],
+        "title": "Zone"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "External · Catálogos",
+      "description": "Marcas, lineas y colecciones (scopes brand, line, collection; read-only)"
+    },
+    {
+      "name": "External · Comercial",
+      "description": "Clientes y contactos del CRM (scopes customer y contact; escritura solo con scope write)"
+    },
+    {
+      "name": "External · Geografía",
+      "description": "Ciudades, departamentos y zonas (scopes city, department, zone; read-only)"
+    },
+    {
+      "name": "External · Ventas",
+      "description": "Ordenes y facturacion con sus detalles (scopes order, orderDetail, invoice, invoiceDetail; read-only)"
+    }
+  ]
+}
