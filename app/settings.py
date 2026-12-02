@@ -39,6 +39,14 @@ class Settings(BaseSettings):
     COLLAB_VIEW_ROLES: Union[List[str], str] = []
     COLLAB_EDIT_ROLES: Union[List[str], str] = []
 
+    # BE-EXTERNAL-API (backend.03_00 §5.4): capa de acceso externo
+    # /external/v1. Kill-switch (False -> 503 en toda la superficie
+    # externa) y limite por minuto default de una key nueva (§4.5).
+    # Con defaults para que un .env existente siga funcionando sin
+    # cambios.
+    EXTERNAL_API_RATE_LIMIT_DEFAULT: int = 60
+    EXTERNAL_API_ENABLED: bool = True
+
     @field_validator("COLLAB_VIEW_ROLES", "COLLAB_EDIT_ROLES", mode="before")
     @classmethod
     def _split_role_lists(cls, value):
