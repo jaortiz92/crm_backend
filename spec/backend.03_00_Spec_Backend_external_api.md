@@ -105,9 +105,9 @@ Superficie externa (header `X-API-Key`) - patron replicable; Fase 1 incluye dos 
 | PUT | `/external/v1/customers/{id}` | `customer=write` |
 | GET | `/external/v1/brands?limit=&offset=` | `brand=read` (ejemplo solo-lectura) |
 
-Expansion (2026-12-01, estrategia D9): la superficie externa pasa de 2 a 12 modulos: `invoices`, `invoiceDetails`, `orders`, `orderDetails`, `lines`, `zones`, `collections`, `cities` y `departments` read-only (scope = nombre singular del modulo; lista paginada + detalle por id reflejando la forma del router interno; los details son listados globales como en el interno). `contact` paso a R/W a posteriori (GET/POST/PUT con scope `contact=write`, misma forma que customer). Unicamente `customer` y `contact` conceden escritura en `/external/v1`.
+Expansion (2026-12-01/02, estrategia D9): la superficie externa pasa de 2 a 13 modulos: `invoice`, `invoiceDetail`, `line`, `zone`, `collection`, `city`, `department`, `brand` y `reference` read-only (scope = nombre singular del modulo; lista paginada + detalle por id reflejando la forma del router interno; los details son listados globales como en el interno) y `contact`, `order` y `orderDetail` R/W habilitados a posteriori (GET/POST/PUT con scope `<modulo>=write`, misma forma que customer). Quirk de order (contrato interno exacto): `OrderCreate` exige `id_order` suministrado por el consumidor (409 si ya existe); el CRUD valida FKs `customer_trip`/`seller` (404 estilo CRM si faltan). Unicamente `customer`, `contact`, `order` y `orderDetail` conceden escritura en `/external/v1`.
 
-Organizacion por categorias (2026-12-01): la superficie se documenta en 4 grupos mediante OpenAPI tags — SOLO documentacion, las rutas y los scopes NO cambian: `External · Comercial` (customer, contact), `External · Ventas` (order, orderDetail, invoice, invoiceDetail), `External · Catálogos` (brand, line, collection) y `External · Geografía` (city, department, zone). Los tags se asignan en los includes de `app/api/external/__init__.py` y sus descripciones se declaran en `app/main.py` (`_EXTERNAL_OPENAPI_TAGS`); el contrato exportado incluye la seccion `tags`.
+Organizacion por categorias (2026-12-01, contenido vigente 2026-12-02): la superficie se documenta en 4 grupos mediante OpenAPI tags — SOLO documentacion, las rutas y los scopes NO cambian: `External · Comercial` (customer, contact), `External · Ventas` (order, orderDetail, invoice, invoiceDetail), `External · Catálogos` (brand, line, collection, reference) y `External · Geografía` (city, department, zone). Los tags se asignan en los includes de `app/api/external/__init__.py` y sus descripciones se declaran en `app/main.py` (`_EXTERNAL_OPENAPI_TAGS`); el contrato exportado incluye la seccion `tags`.
 
 Regla de negocio (NFR-S3): todo listado externo **debe paginar** (`limit` maximo 100, `offset`), evitando dumps masivos de la base de datos. Los handlers externos **reutilizan el CRUD existente** (`db.query(...).filter(...)`), no duplican logica de negocio.
 
@@ -253,12 +253,14 @@ No se reutiliza `get_current_user` para el acceso externo: son rutas de autentic
 | AC-11 | Regresion cero: los tests del frontend pasan y el CRUD del CRM interno funciona sin cambios con JWT. |
 | AC-12 | Tests pytest de `externalAuth` cubren: key valida, invalida, revocada, expirada, scope insuficiente y limite excedido. |
 | AC-13 | Key con `contact=write` -> POST/PUT `/external/v1/contacts` crea/actualiza contacto (AC-05 por modulo); con `contact=read` -> 403. |
+| AC-14 | Key con `order=write` -> POST/PUT `/external/v1/orders` crea/actualiza con el contrato interno exacto (id_order provisto por el consumidor; 409 si ya existe; 404 de FK por `validate_foreign_keys`); con `order=read` -> 403. |
+| AC-15 | Key con `orderDetail=write` -> POST/PUT `/external/v1/orderDetails` crea/actualiza (CRUD sin validacion extra, igual que el interno); con `orderDetail=read` -> 403. |
 
 ## 9. Plan de implementacion por fases
 
 | Fase | Contenido | Bloqueantes |
 |---|---|---|
-| **F1 - Nucleo** | Entidad `ApiKey` (4 puntos), `externalAuth.py`, router `/external/v1` con `customer` (R/W), `contact` (R/W, edicion posterior) y 9 modulos read-only (expansion 2026-12-01, ver 4.3), `/api-keys` admin, rate limiting, tests | Ninguno - funciona en dev Docker actual |
+| **F1 - Nucleo** | Entidad `ApiKey` (4 puntos), `externalAuth.py`, router `/external/v1` con `customer`, `contact`, `order` y `orderDetail` (R/W; ordenes ampliada 2026-12-02) y 9 modulos read-only (expansion 2026-12-01/02, ver 4.3), `/api-keys` admin, rate limiting, tests | Ninguno - funciona en dev Docker actual |
 | **F2 - Exposicion segura** | TLS en nginx con dominio real, CORS del dominio de la otra web, exportacion y entrega del OpenAPI | Requiere dominio + certificado |
 | **F3 - Operacion (opcional)** | Tabla de auditoria en BD, Redis para rate limit multi-worker, UI admin de keys en Vue | Solo si hay multiples workers o varios consumidores |
 

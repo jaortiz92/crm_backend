@@ -6,7 +6,7 @@
 **Audiencia:** equipo de produccion / DevOps
 
 **Estado verificado en el codigo (2026-12-02):**
-- Fase 1 versionada: commit `25d50b6`, rama `external_api` (12 modulos, 24 paths, 20 pruebas).
+- Fase 1 + expansiones versionadas en rama `external_api` (2026-12-02): **13 modulos, 26 paths, 22 pruebas** — reference read-only y order/orderDetail R/W anadidos tras el 25d50b6.
 - Produccion sirve el backend bajo prefijo `/api/` (nginx -> `http://crm_backend:8000/`); la superficie externa queda en `<base>/external/v1/*`.
 - TLS sin cablear: `docker-compose.yaml` (repo raiz) tiene el puerto 443 COMENTADO y monta `nginx/nginx.conf` (HTTP :80). Existe `nginx-production.conf` (repo raiz) ya preparado para `crm.capratex.com` + Let's Encrypt, pero SIN conectar.
 - `.env.production`: `ENV=production` (docs OFF por diseno OK), `BACKEND_CORS_ORIGINS` con origenes LAN/HTTP (a revisar), sin variables `EXTERNAL_*` (usan defaults).
@@ -166,7 +166,7 @@ TOKEN=$(curl -s -X POST https://crm.capratex.com/api/login/ \
 # 2) Crear la key - arrancar SOLO con lo que la otra web necesita HOY (lectura):
 curl -s -X POST https://crm.capratex.com/api/api-keys/ \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{"name":"Web Corporativa","scopes":"customer=read,contact=read,invoice=read,order=read,invoiceDetail=read,orderDetail=read,line=read,zone=read,collection=read,brand=read,city=read,department=read","rate_limit_per_minute":15,"expires_at":"2027-03-02T00:00:00"}'
+  -d '{"name":"Web Corporativa","scopes":"customer=read,contact=read,invoice=read,order=read,invoiceDetail=read,orderDetail=read,line=read,zone=read,collection=read,brand=read,city=read,department=read,reference=read","rate_limit_per_minute":15,"expires_at":"2027-03-02T00:00:00"}'
 #    -> COPIAR el campo "api_key" (crm_...): se muestra UNICA vez y NO es recuperable.
 ```
 

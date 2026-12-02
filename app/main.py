@@ -27,9 +27,9 @@ _EXTERNAL_OPENAPI_TAGS = [
     {"name": "External · Comercial",
      "description": "Clientes y contactos del CRM (scopes customer y contact; escritura solo con scope write)"},
     {"name": "External · Ventas",
-     "description": "Ordenes y facturacion con sus detalles (scopes order, orderDetail, invoice, invoiceDetail; read-only)"},
+     "description": "Ordenes y facturacion con sus detalles (scopes order y orderDetail con escritura opcional via scope write; invoice e invoiceDetail read-only)"},
     {"name": "External · Catálogos",
-     "description": "Marcas, lineas y colecciones (scopes brand, line, collection; read-only)"},
+     "description": "Marcas, lineas, colecciones y referencias de producto (scopes brand, line, collection, reference; read-only)"},
     {"name": "External · Geografía",
      "description": "Ciudades, departamentos y zonas (scopes city, department, zone; read-only)"},
 ]

@@ -15,15 +15,22 @@ gestion admin de keys /api-keys (JWT del CRM):
 - AC-09: POST /api-keys muestra la key cruda UNA vez; GET /api-keys jamas
          la expone (ni la key cruda ni el hash)
 - AC-10/AC-11 (parcial): openapi solo monta la allow-list bajo
-         /external/v1 (customer R/W + brand + 10 modulos read-only,
-         spec 4.3) y el JWT interno sigue funcionando
+         /external/v1 (customer/contact/order/orderDetail R/W +
+         9 modulos read-only, spec 4.3) y el JWT interno sigue
+         funcionando
 - Expansion read-only (spec 4.3, adaptadores D9): 200 con scope +
          403 sin scope para order/invoice (listado con access_type
-         de servicio), invoiceDetail (listado global) y city
-         (catalogo simple)
+         de servicio), invoiceDetail (listado global) y
+         city/references (catalogo simple)
 - Contact write (spec 4.3): POST/PUT contacts con contact=write
           (main); 403 con key sin write; FKs reales (cliente dedicado
           externo + role/city existentes) y cleanup interno
+- Order/orderDetail write (spec 4.3): POST/PUT orders y
+          orderDetails con order=write/orderDetail=write (main);
+          403 con key sin write; FKs reales (primer order de la
+          BD + primer brand) y cleanup interno (DELETE
+          /order_detail/{id} y DELETE /order/{id_order} con
+          with_details=true)
 - Unit tests (sin BD): hash_key, generate_api_key, parse_scopes,
          check_rate_limit y require_scope con objetos fake
 
@@ -31,9 +38,11 @@ Endpoints bajo prueba:
     POST/GET/PATCH/DELETE /api-keys*          - gestion admin (JWT)
     GET/POST/PUT /external/v1/customers*      - superficie externa
     GET /external/v1/brands*                  - superficie externa
-    GET /external/v1/orders|invoices|invoiceDetails|cities*
+    GET /external/v1/orders|invoices|invoiceDetails|cities|references*
                                              - expansion read-only
     GET/POST/PUT /external/v1/contacts*      - contact R/W (edicion)
+    GET/POST/PUT /external/v1/orders|orderDetails*
+                                             - ventas R/W (write)
 
 Uso:
     1. Backend dev arriba: docker compose -f docker-compose-dev.yaml up
@@ -79,6 +88,8 @@ EXTERNAL_INVOICES = "/external/v1/invoices"
 EXTERNAL_INVOICE_DETAILS = "/external/v1/invoiceDetails"
 EXTERNAL_CITIES = "/external/v1/cities"
 EXTERNAL_CONTACTS = "/external/v1/contacts"
+EXTERNAL_REFERENCES = "/external/v1/references"
+EXTERNAL_ORDER_DETAILS = "/external/v1/orderDetails"
 API_KEYS = "/api-keys"
 
 # Allow-list esperada bajo /external/v1 (§4.2 capa codigo): JAMAS
@@ -86,8 +97,9 @@ API_KEYS = "/api-keys"
 FORBIDDEN_MODULES = ("user", "role", "token", "budget",
                      "collaborator", "query", "photo")
 
-# Superficie esperada: customer (R/W) + brand + 10 modulos read-only
-# (expansion §4.3/D9), lista + detalle por modulo.
+# Superficie esperada: customer/contact/order/orderDetail (R/W) +
+# 9 modulos read-only (expansion §4.3/D9), lista + detalle por
+# modulo (order/orderDetail con POST/PUT adicional).
 EXPECTED_EXTERNAL_PATHS = {
     "/external/v1/customers",
     "/external/v1/customers/{id_customer}",
@@ -107,6 +119,8 @@ EXPECTED_EXTERNAL_PATHS = {
     "/external/v1/zones/{id_zone}",
     "/external/v1/collections",
     "/external/v1/collections/{id_collection}",
+    "/external/v1/references",
+    "/external/v1/references/{id_reference}",
     "/external/v1/contacts",
     "/external/v1/contacts/{id_contact}",
     "/external/v1/cities",
@@ -115,7 +129,7 @@ EXPECTED_EXTERNAL_PATHS = {
     "/external/v1/departments/{id_department}",
 }
 
-TOTAL_TESTS = 20
+TOTAL_TESTS = 22
 
 # ══════════════════════════════════════════════════════════════
 # ESTADO GLOBAL
@@ -421,11 +435,14 @@ def test_04_create_keys():
     state.suffix = str(int(time.time()))
     created = {}
     # La key main concentra, ademas de customer/brand, los scopes de
-    # la expansion read-only (spec 4.3/D9) usados por los tests 16-19.
+    # la expansion read-only (spec 4.3/D9) usados por los tests 16-19
+    # y 21, MAS los scopes write de order/orderDetail para el
+    # roundtrip de escritura del test 22.
     created["main"] = create_test_key(
         "main",
-        "customer=write,brand=read,order=read,invoice=read,"
-        "invoiceDetail=read,city=read,contact=write")
+        "customer=write,brand=read,order=write,orderDetail=write,"
+        "reference=read,invoice=read,invoiceDetail=read,city=read,"
+        "contact=write")
     created["read"] = create_test_key(
         "read", "customer=read")
     created["brand"] = create_test_key(
@@ -706,8 +723,8 @@ def test_13_masking():
 
 def test_14_no_regression():
     """AC-10/AC-11: openapi solo monta la allow-list bajo /external/v1
-    (customer R/W + brand + 10 read-only) y el JWT interno sigue
-    funcionando."""
+    (customer/contact/order/orderDetail R/W + 9 modulos read-only,
+    13 en total) y el JWT interno sigue funcionando."""
     if skip_if_no_token(14, TOTAL_TESTS, "Regresion + allow-list (AC-10/AC-11)"):
         return
     problems = []
@@ -735,7 +752,7 @@ def test_14_no_regression():
     log_test(14, TOTAL_TESTS, "Regresion + allow-list (AC-10/AC-11)",
              not problems, "; ".join(problems)[:200] if problems else
              f"JWT interno OK; /external/v1 = allow-list completa "
-             f"({len(EXPECTED_EXTERNAL_PATHS)} paths, 12 modulos)")
+             f"({len(EXPECTED_EXTERNAL_PATHS)} paths, 13 modulos)")
 
 
 # ══════════════════════════════════════════════════════════════
@@ -899,6 +916,182 @@ def test_20_contact_write():
     return not problems
 
 
+def test_21_references():
+    """Expansion: reference — catalogo de producto read-only (spec
+    §4.3/D9): lista + detalle con reference=read (main) y 403 con
+    la key read (sin scope). Las plantillas Excel y los bulk
+    upload/delete del router interno NO se montan (patron D9)."""
+    _check_expansion_module(21, "External references (expansion)",
+                            EXTERNAL_REFERENCES, "id_reference")
+
+
+def _minimal_order(id_customer_trip, id_seller, id_payment_method):
+    """OrderCreate minimo (spec §6.7, contrato interno exacto):
+    QUIRK — el consumidor suministra id_order (campo requerido
+    gt=0; 409 si ya existe). Fechas ISO de hoy."""
+    return {
+        "id_order": int(time.time()) % 100_000_000,
+        "id_customer_trip": id_customer_trip,
+        "id_seller": id_seller,
+        "date_order": time.strftime("%Y-%m-%d"),
+        "id_payment_method": id_payment_method,
+        "total_quantities": 2,
+        "system_quantities": None,
+        "total_without_tax": 2000,
+        "total_with_tax": 2360,
+        "delivery_date": time.strftime("%Y-%m-%d"),
+    }
+
+
+def _cleanup_order(id_order, id_order_detail):
+    """Higiene: borrar el order_detail y el order del smoke via los
+    DELETE internos (JWT). Path/query exactos del router interno
+    (app/api/order.py): DELETE /order_detail/{id} primero y luego
+    DELETE /order/{id_order}?with_details=true (crud.delete_order)."""
+    if not (state.token and id_order):
+        return
+    if id_order_detail:
+        api_request("DELETE", f"/order_detail/{id_order_detail}")
+    api_request("DELETE", f"/order/{id_order}",
+                params={"with_details": True})
+
+
+def test_22_order_write():
+    """Order/orderDetail write (spec 4.3, D9): POST/PUT orders con
+    order=write y POST/PUT orderDetails con orderDetail=write (key
+    main); 403 con la key read (solo customer=read). FKs reales:
+    customer_trip/seller/payment_method copiados del primer order
+    de la BD (SKIP sin orders, como contact sin FKs) e id_brand del
+    primer brand externo (SKIP sin brands). Limpia con los DELETE
+    internos (JWT): /order_detail/{id} y /order/{id_order} con
+    with_details=true."""
+    headers = _key_headers("main")
+    read_headers = _key_headers("read")
+    if headers is None or read_headers is None:
+        log_test(22, TOTAL_TESTS, "Order write (expansion)", None,
+                 "key no disponible (setup fallo)")
+        return
+
+    # FKs reales del primer order (crud.create_order valida
+    # customer_trip y seller; payment_method viaja como viene).
+    listing = api_request("GET", EXTERNAL_ORDERS, auth=False,
+                          headers=headers, params={"limit": 1})
+    if (listing is None or listing.status_code != 200
+            or not isinstance(listing.json(), list) or not listing.json()):
+        log_test(22, TOTAL_TESTS, "Order write (expansion)", None,
+                 "sin orders en BD (FKs customer_trip/seller/"
+                 "payment_method no verificables)")
+        return
+    sample = listing.json()[0]
+    id_customer_trip = sample["id_customer_trip"]
+    id_seller = sample["id_seller"]
+    id_payment_method = sample["id_payment_method"]
+
+    # id_brand real (primer brand externo). crud.create_order_detail
+    # NO valida FKs (leido: inserta el model_dump tal cual), pero el
+    # smoke no deja filas huerfanas: SKIP si no hay brands.
+    brands = api_request("GET", EXTERNAL_BRANDS, auth=False,
+                         headers=headers, params={"limit": 1})
+    if (brands is None or brands.status_code != 200
+            or not isinstance(brands.json(), list) or not brands.json()):
+        log_test(22, TOTAL_TESTS, "Order write (expansion)", None,
+                 "sin brands en BD (id_brand no disponible)")
+        return
+    id_brand = brands.json()[0]["id_brand"]
+
+    order_payload = _minimal_order(
+        id_customer_trip, id_seller, id_payment_method)
+    id_order = None
+    id_order_detail = None
+    problems = []
+    try:
+        # a) key read (solo customer=read) => POST orders => 403
+        denied = api_request("POST", EXTERNAL_ORDERS, auth=False,
+                             headers=read_headers, json=order_payload)
+        if (denied is None or denied.status_code != 403
+                or denied.json().get("detail") != "Scope insuficiente para este recurso"):
+            problems.append(
+                f"sin write debia 403, vino {getattr(denied, 'status_code', None)}")
+
+        # b) POST orders (main) => 200 (QUIRK: id_order lo pone el
+        # consumidor; 409 si ya existe)
+        post = api_request("POST", EXTERNAL_ORDERS, auth=False,
+                           headers=headers, json=order_payload)
+        if post is None or post.status_code != 200:
+            problems.append(
+                f"POST order status={getattr(post, 'status_code', None)} "
+                f"{getattr(post, 'text', '')[:60]}")
+        else:
+            id_order = post.json().get("id_order")
+            if not id_order:
+                problems.append("POST 200 sin id_order")
+
+        # c) PUT orders/{id_order} cambiando delivery_date => 200
+        if id_order:
+            updated = dict(order_payload)
+            updated["delivery_date"] = time.strftime(
+                "%Y-%m-%d", time.localtime(time.time() + 86400))
+            put = api_request("PUT", f"{EXTERNAL_ORDERS}/{id_order}",
+                              auth=False, headers=headers, json=updated)
+            if (put is None or put.status_code != 200
+                    or put.json().get("delivery_date") != updated["delivery_date"]):
+                problems.append(
+                    f"PUT order status={getattr(put, 'status_code', None)}")
+
+        # d) POST orderDetails (main) con el id_order creado
+        if id_order:
+            detail_payload = {
+                "id_order": id_order,
+                "product": f"Smoke product {int(time.time()) % 10_000}",
+                "description": "Smoke ext description",
+                "color": "Smoke color",
+                "size": "M",
+                "id_brand": id_brand,
+                "gender": 1,
+                "unit_value": 1000.0,
+                "quantity": 2,
+                "value_without_tax": 2000.0,
+                "value_with_tax": 2360.0,
+            }
+            post_detail = api_request(
+                "POST", EXTERNAL_ORDER_DETAILS, auth=False,
+                headers=headers, json=detail_payload)
+            if post_detail is None or post_detail.status_code != 200:
+                problems.append(
+                    f"POST orderDetail status="
+                    f"{getattr(post_detail, 'status_code', None)} "
+                    f"{getattr(post_detail, 'text', '')[:60]}")
+            else:
+                id_order_detail = post_detail.json().get("id_order_detail")
+                if not id_order_detail:
+                    problems.append("POST orderDetail 200 sin id_order_detail")
+
+        # e) PUT orderDetails/{id} cambiando quantity=3. Leido el
+        # CRUD: update_order_detail NO valida consistencia aritmetica
+        # (setattr + commit), basta el payload completo con la
+        # cantidad nueva.
+        if id_order_detail:
+            updated_detail = dict(detail_payload)
+            updated_detail["quantity"] = 3
+            put_detail = api_request(
+                "PUT", f"{EXTERNAL_ORDER_DETAILS}/{id_order_detail}",
+                auth=False, headers=headers, json=updated_detail)
+            if (put_detail is None or put_detail.status_code != 200
+                    or put_detail.json().get("quantity") != 3):
+                problems.append(
+                    f"PUT orderDetail status="
+                    f"{getattr(put_detail, 'status_code', None)}")
+    finally:
+        _cleanup_order(id_order, id_order_detail)
+
+    log_test(22, TOTAL_TESTS, "Order write (expansion)", not problems,
+             "; ".join(problems)[:200] if problems else
+             f"POST+PUT order id={id_order} y detail "
+             f"id={id_order_detail} OK (filas de prueba eliminadas "
+             f"via DELETE interno)")
+    return not problems
+
+
 def test_15_cleanup():
     """Higiene: revocar (DELETE) todas las keys creadas por el smoke."""
     if skip_if_no_token(15, TOTAL_TESTS, "Cleanup keys"):
@@ -921,7 +1114,7 @@ def test_15_cleanup():
 def main():
     print("=" * 60)
     print("External API Smoke Tests (spec backend.03_00, Fase 1 + "
-          "expansion read-only)")
+          "expansion read-only y write)")
     print("=" * 60)
     print(f"Base URL: {BASE_URL}")
     print(f"User:     {USERNAME}")
@@ -961,6 +1154,8 @@ def main():
         test_18_invoice_details,
         test_19_city_catalog,
         test_20_contact_write,
+        test_21_references,
+        test_22_order_write,
         test_15_cleanup,
     ]
 

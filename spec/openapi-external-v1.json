@@ -603,6 +603,64 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "External · Ventas"
+        ],
+        "summary": "Create Order",
+        "description": "Create an order (external — scope order=write, spec §4.3).\n\nReuses the internal create_order (same OrderCreate validation,\n§6.7); behaves exactly like the internal POST /order/ (same\nerror handling): 409 when the id already exists, 404 when a\nforeign key (customer trip / seller) does not.\n\nContract quirk (internal contract preserved): OrderCreate\nREQUIRES id_order supplied by the consumer (gt=0).",
+        "operationId": "create_order_external_v1_orders_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/external/v1/orders/{id_order}": {
@@ -640,6 +698,73 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "External · Ventas"
+        ],
+        "summary": "Update Order",
+        "description": "Update an order (external — scope order=write, §4.3).\n\nFull-replacement PUT with the internal OrderCreate schema and\nupdate_order CRUD (same contract as PUT /order/{id_order} and\nits complete error handling): 404 with the CRM style when the\nrow does not exist, 404 of foreign key (customer trip / seller)\nwhen validation fails.\n\nContract quirk (internal contract preserved): the body carries\nthe full OrderCreate, id_order included.",
+        "operationId": "update_order_external_v1_orders__id_order__put",
+        "parameters": [
+          {
+            "name": "id_order",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Order"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderCreate"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -739,6 +864,64 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "External · Ventas"
+        ],
+        "summary": "Create Order Detail",
+        "description": "Create an order detail (external — scope orderDetail=write,\nspec §4.3).\n\nReuses the internal create_order_detail (same OrderDetailCreate\nvalidation, §6.7); behaves exactly like the internal POST\n/order_detail/. The CRUD does NOT validate foreign keys nor\ncomputes values: id_order, id_brand and the totals travel as\nprovided (internal contract preserved).",
+        "operationId": "create_order_detail_external_v1_orderDetails_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderDetailCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/external/v1/orderDetails/{id_order_detail}": {
@@ -776,6 +959,73 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "External · Ventas"
+        ],
+        "summary": "Update Order Detail",
+        "description": "Update an order detail (external — scope orderDetail=write,\n§4.3).\n\nFull-replacement PUT with the internal OrderDetailCreate schema\nand update_order_detail CRUD (same contract as PUT\n/order_detail/{id_order_detail}). 404 with the CRM style when\nthe row does not exist. The CRUD does NOT validate arithmetic\nconsistency: the consumer sends the totals it wants stored\n(internal contract preserved).",
+        "operationId": "update_order_detail_external_v1_orderDetails__id_order_detail__put",
+        "parameters": [
+          {
+            "name": "id_order_detail",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Order Detail"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderDetailCreate"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -1463,6 +1713,142 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Collection"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/references": {
+      "get": {
+        "tags": [
+          "External · Catálogos"
+        ],
+        "summary": "Get References",
+        "description": "List references (external, spec §4.3 — scope reference=read)\n\nPaginated: limit 1..100 (NFR-S3 forbids mass dumps), offset.\n401/403/429 per the external error contract (§4.4).",
+        "operationId": "get_references_external_v1_references_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Reference"
+                  },
+                  "title": "Response Get References External V1 References Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/v1/references/{id_reference}": {
+      "get": {
+        "tags": [
+          "External · Catálogos"
+        ],
+        "summary": "Get Reference By Id",
+        "description": "Show a reference (external — scope reference=read). 404 with\nthe CRM style when the row does not exist.",
+        "operationId": "get_reference_by_id_external_v1_references__id_reference__get",
+        "parameters": [
+          {
+            "name": "id_reference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Reference"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reference"
                 }
               }
             }
@@ -3048,6 +3434,85 @@
         ],
         "title": "Order"
       },
+      "OrderCreate": {
+        "properties": {
+          "id_customer_trip": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Customer Trip",
+            "description": "ID of the customer trip"
+          },
+          "id_seller": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Seller",
+            "description": "ID of the seller"
+          },
+          "date_order": {
+            "type": "string",
+            "format": "date",
+            "title": "Date Order",
+            "description": "Date of the order"
+          },
+          "id_payment_method": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Payment Method",
+            "description": "ID of the payment method"
+          },
+          "total_quantities": {
+            "type": "integer",
+            "title": "Total Quantities",
+            "description": "quantity ordered"
+          },
+          "system_quantities": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "System Quantities",
+            "description": "quantity in the system"
+          },
+          "total_without_tax": {
+            "type": "integer",
+            "title": "Total Without Tax",
+            "description": "Value without tax"
+          },
+          "total_with_tax": {
+            "type": "integer",
+            "title": "Total With Tax",
+            "description": "Value with tax"
+          },
+          "delivery_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Delivery Date",
+            "description": "Date of delivery"
+          },
+          "id_order": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Order"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id_customer_trip",
+          "id_seller",
+          "date_order",
+          "id_payment_method",
+          "total_quantities",
+          "total_without_tax",
+          "total_with_tax",
+          "delivery_date",
+          "id_order"
+        ],
+        "title": "OrderCreate"
+      },
       "OrderDetail": {
         "properties": {
           "id_order": {
@@ -3137,6 +3602,184 @@
         ],
         "title": "OrderDetail"
       },
+      "OrderDetailCreate": {
+        "properties": {
+          "id_order": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Order",
+            "description": "ID of the order"
+          },
+          "product": {
+            "type": "string",
+            "maxLength": 50,
+            "title": "Product",
+            "description": "Product name (max 50 characters)"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 50,
+            "title": "Description",
+            "description": "Product description (max 50 characters)"
+          },
+          "color": {
+            "type": "string",
+            "maxLength": 50,
+            "title": "Color",
+            "description": "Color of the product (max 50 characters)"
+          },
+          "size": {
+            "type": "string",
+            "maxLength": 50,
+            "title": "Size",
+            "description": "Size of the product (max 50 characters)"
+          },
+          "id_brand": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Brand",
+            "description": "ID of the brand"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ],
+            "description": "gender"
+          },
+          "unit_value": {
+            "type": "number",
+            "title": "Unit Value",
+            "description": "Unit value"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity",
+            "description": "Quantity"
+          },
+          "value_without_tax": {
+            "type": "number",
+            "title": "Value Without Tax",
+            "description": "Value without tax"
+          },
+          "value_with_tax": {
+            "type": "number",
+            "title": "Value With Tax",
+            "description": "Value with tax"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id_order",
+          "product",
+          "description",
+          "color",
+          "size",
+          "id_brand",
+          "gender",
+          "unit_value",
+          "quantity",
+          "value_without_tax",
+          "value_with_tax"
+        ],
+        "title": "OrderDetailCreate"
+      },
+      "Reference": {
+        "properties": {
+          "reference": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Reference",
+            "description": "Reference code (max 100 characters)"
+          },
+          "id_brand": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Brand",
+            "description": "ID of the brand"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description",
+            "description": "Reference description (max 500 characters)"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ],
+            "description": "Gender: U (0), M (1), F (2)"
+          },
+          "value_base": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Value Base",
+            "description": "Base value (must be >= 0)"
+          },
+          "id_collection": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Collection",
+            "description": "ID of the collection (optional)"
+          },
+          "id_reference": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Id Reference"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reference",
+          "id_brand",
+          "gender",
+          "value_base",
+          "id_reference"
+        ],
+        "title": "Reference"
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -3203,7 +3846,7 @@
   "tags": [
     {
       "name": "External · Catálogos",
-      "description": "Marcas, lineas y colecciones (scopes brand, line, collection; read-only)"
+      "description": "Marcas, lineas, colecciones y referencias de producto (scopes brand, line, collection, reference; read-only)"
     },
     {
       "name": "External · Comercial",
@@ -3215,7 +3858,7 @@
     },
     {
       "name": "External · Ventas",
-      "description": "Ordenes y facturacion con sus detalles (scopes order, orderDetail, invoice, invoiceDetail; read-only)"
+      "description": "Ordenes y facturacion con sus detalles (scopes order y orderDetail con escritura opcional via scope write; invoice e invoiceDetail read-only)"
     }
   ]
 }

@@ -1,10 +1,20 @@
 """
 External Orders API (BE-EXTERNAL-API, spec backend.03_00 §4.3)
 
-Modulo order bajo /external/v1/orders: SOLO-LECTURA (adaptador
-explicito D9). Reutiliza el CRUD existente del CRM interno
-(get_orders / get_order_by_id y el schema Order) sin duplicar
-logica; paginacion obligatoria limit<=100 (NFR-S3).
+Modulo order bajo /external/v1/orders (adaptador explicito D9):
+GET lista/detalle (read) + POST/PUT (write — edicion habilitada
+2026-12-02). Reutiliza el CRUD existente del CRM interno
+(get_orders / get_order_by_id / create_order / update_order y los
+schemas Order/OrderCreate) sin duplicar logica; paginacion
+obligatoria limit<=100 (NFR-S3).
+
+QUIRK DEL CONTRATO (§6.7, contrato interno exacto): OrderCreate
+exige `id_order` suministrado por el consumidor (campo requerido
+gt=0) — es el mismo schema del POST/PUT interno, no un contrato
+externo nuevo; el 409 salta si ese id ya existe. Los handlers
+replican EXACTAMENTE el manejo de errores del router interno
+(app/api/order.py): dict => 409 ya registrado, list => 404 de FK
+(customer_trip/seller), None => 404 de orden.
 
 El listado interno depende del usuario del CRM, pero la credencial
 externa es de servicio (D2): se reusa la rama sin filtro de
@@ -22,7 +32,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 # App
-from app.schemas import Order
+from app.schemas import Order, OrderCreate
 from app import get_db
 from app.core.externalAuth import require_scope
 import app.crud as crud
@@ -66,4 +76,57 @@ def get_order_by_id(
     db_order = crud.get_order_by_id(db, id_order)
     if db_order is None:
         Exceptions.register_not_found("Order", id_order)
+    return db_order
+
+
+@router.post("", response_model=Order)
+def create_order(
+    order: OrderCreate,
+    db: Session = Depends(get_db),
+    key=Depends(require_scope("order", write=True)),
+):
+    """
+    Create an order (external — scope order=write, spec §4.3).
+
+    Reuses the internal create_order (same OrderCreate validation,
+    §6.7); behaves exactly like the internal POST /order/ (same
+    error handling): 409 when the id already exists, 404 when a
+    foreign key (customer trip / seller) does not.
+
+    Contract quirk (internal contract preserved): OrderCreate
+    REQUIRES id_order supplied by the consumer (gt=0).
+    """
+    db_order = crud.create_order(db, order)
+    if isinstance(db_order, dict):
+        value = 'id order {:.0f}'.format(order.id_order)
+        Exceptions.register_already_registered("Order", value)
+    if isinstance(db_order, list):
+        Exceptions.register_not_found(db_order[0], db_order[1])
+    return db_order
+
+
+@router.put("/{id_order}", response_model=Order)
+def update_order(
+    id_order: int,
+    order: OrderCreate,
+    db: Session = Depends(get_db),
+    key=Depends(require_scope("order", write=True)),
+):
+    """
+    Update an order (external — scope order=write, §4.3).
+
+    Full-replacement PUT with the internal OrderCreate schema and
+    update_order CRUD (same contract as PUT /order/{id_order} and
+    its complete error handling): 404 with the CRM style when the
+    row does not exist, 404 of foreign key (customer trip / seller)
+    when validation fails.
+
+    Contract quirk (internal contract preserved): the body carries
+    the full OrderCreate, id_order included.
+    """
+    db_order = crud.update_order(db, id_order, order)
+    if db_order is None:
+        Exceptions.register_not_found("Order", id_order)
+    elif isinstance(db_order, list):
+        Exceptions.register_not_found(db_order[0], db_order[1])
     return db_order
